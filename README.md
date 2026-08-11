@@ -9,6 +9,8 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![last commit](https://img.shields.io/github/last-commit/KushalChunduru/agent-eval-harness)
 ![issues](https://img.shields.io/github/issues/KushalChunduru/agent-eval-harness)
+![good first issues](https://img.shields.io/github/issues/KushalChunduru/agent-eval-harness/good%20first%20issue?label=good%20first%20issues&color=7057ff)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
 </div>
 
@@ -27,6 +29,7 @@
 - [Reproduction](#reproduction)
 - [Roadmap](#roadmap)
 - [Scope](#scope)
+- [Contributing](#contributing)
 - [Acknowledgments](#acknowledgments)
 - [License](#license)
 
@@ -44,15 +47,42 @@ things most agent demos don't:
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph S["Task suites"]
+        S1["τ-bench<br/>retail + airline"]
+        S2["BFCL<br/>function calling"]
+        S3["air_like_tasks<br/>private, 30-50"]
+    end
+
+    subgraph H["Harness"]
+        H1["runner"] --> H2["trace logger"]
+        H2 --> H3["state grader"]
+        H3 --> H4["LLM judge<br/>(κ-validated)"]
+    end
+
+    subgraph R["Router"]
+        R1["features"] --> R2["P(success) per model"]
+        R2 --> R3["τ sweep vs.<br/>5 baselines"]
+    end
+
+    subgraph A["Agent_OS"]
+        A1["observability"]
+        A2["routing"]
+        A3["governance"]
+    end
+
+    S --> H --> R --> A
+
+    style S fill:#1d2e29,stroke:#5fbfa0,color:#e7e9e6
+    style H fill:#1b1f22,stroke:#828c87,color:#e7e9e6
+    style R fill:#1d2e29,stroke:#5fbfa0,color:#e7e9e6
+    style A fill:#1b1f22,stroke:#828c87,color:#e7e9e6
 ```
- task suites            harness                  router              Agent_OS
-┌───────────────┐   ┌────────────────┐   ┌──────────────────────┐   ┌───────────────┐
-│ tau-bench     │   │ runner          │   │ features              │   │ observability │
-│ BFCL          │──▶│ trace logger    │──▶│ P(success) per model  │──▶│ routing       │
-│ air_like_tasks│   │ state grader    │   │ tau sweep             │   │ governance    │
-│ (private, 30+)│   │ LLM judge       │   │ vs. 5 baselines       │   │               │
-└───────────────┘   └────────────────┘   └──────────────────────┘   └───────────────┘
-```
+
+Every arrow is a real artifact, not an aspiration: suites emit tasks →
+the harness emits `data/traces/*.jsonl` → the router trains on those
+traces → Agent_OS gets a measured routing policy instead of a described one.
 
 ## Failure taxonomy
 
@@ -142,6 +172,25 @@ tracking, a learned router, a public report with reproducible charts.
 **Explicitly out of scope:** building a new agent framework, beating SOTA
 on anything, supporting every model provider, a custom web UI beyond
 Streamlit.
+
+## Contributing
+
+The pipeline is deliberately small (see [Scope](#scope)) but far from
+finished — most of `router/` and `analysis/` is still open TODOs behind
+real, typed function signatures. That makes it a good repo to contribute a
+single well-scoped piece to without needing to understand the whole system.
+
+| Want to... | Start here |
+|---|---|
+| Add a task to the private suite | [`suites/air_like_tasks/`](suites/air_like_tasks) |
+| Wire up a new model or provider | [`configs/models.yaml`](configs/models.yaml) |
+| Implement a router baseline | [`router/baselines.py`](router/baselines.py) |
+| Build a deliverable chart | [`analysis/figures.py`](analysis/figures.py) |
+| Propose a missing failure class | needs 2-3 real trace examples — see [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+Full guide, ground rules, and PR process: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Issues tagged [`good first issue`](../../issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22)
+are scoped to a single file.
 
 ## Acknowledgments
 
