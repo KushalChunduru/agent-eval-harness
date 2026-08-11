@@ -1,0 +1,9 @@
+litellm>=1.41.0
+pandas>=2.2
+duckdb>=1.0
+scikit-learn>=1.5
+plotly>=5.22
+kaleido>=0.2.1
+streamlit>=1.37
+pyyaml>=6.0
+python-dotenv>=1.0

@@ -1,0 +1,22 @@
+# Task suite registry. `loader` points to the adapter module that knows
+# how to enumerate tasks and hand them to harness/runner.py.
+suites:
+  tau_bench_retail:
+    loader: suites.tau_bench_adapter
+    domain: retail
+    source: suites/tau_bench
+
+  tau_bench_airline:
+    loader: suites.tau_bench_adapter
+    domain: airline
+    source: suites/tau_bench
+
+  bfcl:
+    loader: suites.bfcl_adapter
+    domain: function_calling
+    source: suites/bfcl   # added in Week 1 alongside tau-bench
+
+  air_like_tasks:
+    loader: suites.air_like_tasks
+    domain: multimodal_asset_ops
+    source: suites/air_like_tasks/tasks.jsonl

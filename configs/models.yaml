@@ -1,0 +1,37 @@
+# Model matrix. price_per_1k_* in USD. Ollama models are free (local).
+models:
+  - id: gpt-4o
+    provider: openai
+    tier: frontier
+    price_per_1k_prompt: 0.0025
+    price_per_1k_completion: 0.010
+
+  - id: claude-sonnet-4-5
+    provider: anthropic
+    tier: frontier
+    price_per_1k_prompt: 0.003
+    price_per_1k_completion: 0.015
+
+  - id: gpt-4o-mini
+    provider: openai
+    tier: mid
+    price_per_1k_prompt: 0.00015
+    price_per_1k_completion: 0.0006
+
+  - id: claude-haiku-4-5
+    provider: anthropic
+    tier: mid
+    price_per_1k_prompt: 0.0008
+    price_per_1k_completion: 0.004
+
+  - id: llama3.1:8b
+    provider: ollama
+    tier: small
+    price_per_1k_prompt: 0.0
+    price_per_1k_completion: 0.0
+
+  - id: qwen2.5:7b
+    provider: ollama
+    tier: small
+    price_per_1k_prompt: 0.0
+    price_per_1k_completion: 0.0
