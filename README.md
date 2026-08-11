@@ -1,16 +1,34 @@
+<div align="center">
+
 # Agent Eval Harness + Learned Model Router
+
+**Measures *why* agents fail, step by step — then routes to the cheapest model likely to succeed.**
 
 ![status](https://img.shields.io/badge/status-in--development-orange)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
+![last commit](https://img.shields.io/github/last-commit/KushalChunduru/agent-eval-harness)
+![issues](https://img.shields.io/github/issues/KushalChunduru/agent-eval-harness)
 
-An evaluation harness that measures agent reliability **step-by-step** across
-models — not just pass/fail — then uses those measurements to train a router
-that picks the cheapest model likely to succeed on a given task.
+</div>
 
 > **Status:** early scaffold. Results, charts, and the public write-up land
 > here as each part of the [roadmap](#roadmap) ships — see [Issues](../../issues)
 > for current progress.
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [Architecture](#architecture)
+- [Failure taxonomy](#failure-taxonomy)
+- [Model matrix](#model-matrix)
+- [Repo layout](#repo-layout)
+- [Setup](#setup)
+- [Reproduction](#reproduction)
+- [Roadmap](#roadmap)
+- [Scope](#scope)
+- [Acknowledgments](#acknowledgments)
+- [License](#license)
 
 ## Why this exists
 
@@ -18,12 +36,11 @@ Pass-rate leaderboards are a commodity; nobody publishes *why* agent runs
 fail or turns that signal into a routing policy. This project does three
 things most agent demos don't:
 
-- **Produces numbers, not a demo.** Every claim is a chart backed by
-  published raw traces.
-- **Grades on final state, not final text.** Tasks are checked against the
-  actual environment end-state, never the agent's self-reported summary.
-- **Classifies *why* runs fail**, not just whether they do — an
-  eight-bucket failure taxonomy, validated against 100 hand-labeled traces.
+| | |
+|---|---|
+| **Produces numbers, not a demo** | Every claim is a chart backed by published raw traces (`data/traces/*.jsonl`) |
+| **Grades on final state, not final text** | Tasks are checked against the actual environment end-state, never the agent's self-reported summary |
+| **Classifies *why* runs fail** | Not just whether they do — an eight-bucket failure taxonomy, validated against 100 hand-labeled traces (Cohen's κ reported, not assumed) |
 
 ## Architecture
 
@@ -36,6 +53,35 @@ things most agent demos don't:
 │ (private, 30+)│   │ LLM judge       │   │ vs. 5 baselines       │   │               │
 └───────────────┘   └────────────────┘   └──────────────────────┘   └───────────────┘
 ```
+
+## Failure taxonomy
+
+Every failed run is classified into exactly one bucket by a rubric-driven
+LLM judge, validated against hand labels:
+
+| Class | Meaning |
+|---|---|
+| `planning_failure` | Never attempted a necessary step |
+| `tool_selection_error` | Called the wrong tool for the sub-goal |
+| `argument_error` | Right tool, malformed or wrong arguments |
+| `result_misreading` | Tool returned correctly, agent misread it |
+| `recovery_failure` | Hit an error and failed to adapt |
+| `premature_termination` | Declared success before the goal state was reached |
+| `policy_violation` | Completed the task but broke a stated constraint |
+| `budget_exhaustion` | Hit the step or token ceiling |
+
+## Model matrix
+
+Evaluated across the cost range so the router has a real cheap/expensive
+tradeoff to learn, not a single tier:
+
+| Tier | Models | Access |
+|---|---|---|
+| Frontier | GPT-4o, Claude Sonnet | Paid API |
+| Mid | GPT-4o-mini, Claude Haiku | Paid API |
+| Small / local | Llama-3.1-8B, Qwen2.5-7B | Ollama, free |
+
+Full pricing table: [`configs/models.yaml`](configs/models.yaml).
 
 ## Repo layout
 
@@ -97,6 +143,19 @@ tracking, a learned router, a public report with reproducible charts.
 on anything, supporting every model provider, a custom web UI beyond
 Streamlit.
 
+## Acknowledgments
+
+- [τ-bench](https://github.com/sierra-research/tau-bench) (Sierra Research) — primary task suite, vendored as a submodule at `suites/tau_bench`
+- [BFCL](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard) (Gorilla / Berkeley) — secondary function-calling signal
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Kushal Krishna Chunduru
+
+---
+
+<div align="center">
+
+Built by [Kushal Krishna Chunduru](https://github.com/KushalChunduru) · feedback and issues welcome
+
+</div>
