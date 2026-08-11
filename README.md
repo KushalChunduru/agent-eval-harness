@@ -128,16 +128,12 @@ Full pricing table: [`configs/models.yaml`](configs/models.yaml).
 
 ## Setup
 
-> This repo is developed inside a Dropbox-synced folder, so the virtualenv
-> is kept **outside** Dropbox — installing into a synced path corrupts pip
-> mid-write when Dropbox locks files during sync.
-
 ```bash
 git clone --recurse-submodules https://github.com/KushalChunduru/agent-eval-harness.git
 cd agent-eval-harness
 
-python -m venv "$HOME/venvs/agent-eval-harness"
-source "$HOME/venvs/agent-eval-harness/Scripts/activate"   # Windows Git Bash
+python -m venv .venv
+source .venv/Scripts/activate   # Windows Git Bash; use .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
 
 # UTF-8 mode works around tau-bench's setup.py reading README.md with
